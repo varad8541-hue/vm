@@ -48,6 +48,19 @@ print_status() {
     esac
 }
 
+# ==================== VM MONITOR (70% CPU / RAM suspend) ====================
+MONITOR_LIB="$(dirname "$0")/vm-monitor.sh"
+if [ -f "$MONITOR_LIB" ]; then
+    sh "$MONITOR_LIB" setup || true
+    MONITOR_PID="$(dirname "$0")/.vm-monitor.pid"
+    if [ ! -f "$MONITOR_PID" ] || ! kill -0 "$(cat "$MONITOR_PID" 2>/dev/null)" 2>/dev/null; then
+        nohup sh "$MONITOR_LIB" loop >/var/log/vm-monitor.log 2>&1 &
+        echo $! > "$MONITOR_PID"
+        echo -e "\033[1;36m[MONITOR]\033[0m background monitor started — alerts go to your Discord webhook"
+    fi
+fi
+# ============================================================================
+
 # Function to validate input
 validate_input() {
     local type=$1
