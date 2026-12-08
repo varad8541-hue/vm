@@ -60,7 +60,6 @@ case "$choice" in
     echo -e "${YELLOW}Installing LXC packages...${NC}"
     DEBIAN_FRONTEND=noninteractive apt-get install -y \
         lxc \
-        lxc-utils \
         lxc-templates \
         uidmap \
         bridge-utils \
@@ -87,14 +86,14 @@ EOF
         echo "net.ipv4.ip_forward=1" >> /etc/sysctl.conf
     fi
 
-    systemctl enable lxc-net
-    systemctl restart lxc-net
+    systemctl enable lxc-net 2>/dev/null || true
+    systemctl restart lxc-net 2>/dev/null || true
 
     echo ""
     echo -e "${GREEN}LXC INSTALLATION COMPLETED!${NC}"
     echo ""
 
-    lxc-checkconfig
+    command -v lxc-checkconfig >/dev/null 2>&1 && lxc-checkconfig || true
 
     echo ""
     echo -e "${CYAN}Bridge Information:${NC}"
